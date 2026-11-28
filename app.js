@@ -148,9 +148,6 @@ const els = {
   photoFocusModal: document.getElementById("photoFocusModal"),
   closePhotoFocusBtn: document.getElementById("closePhotoFocusBtn"),
   focusPhotoImg: document.getElementById("focusPhotoImg"),
-  focusPhotoDate: document.getElementById("focusPhotoDate"),
-  focusPhotoTitle: document.getElementById("focusPhotoTitle"),
-  focusPhotoCaption: document.getElementById("focusPhotoCaption"),
   prevFocusPhotoBtn: document.getElementById("prevFocusPhotoBtn"),
   nextFocusPhotoBtn: document.getElementById("nextFocusPhotoBtn"),
   hiddenPhotoInput: document.getElementById("hiddenPhotoInput"),
@@ -392,11 +389,11 @@ function createPolaroidTexture(photo) {
     ctx.fillRect(0, 0, canvas.width, canvas.height);
 
     ctx.fillStyle = "#ebe4d6";
-    ctx.fillRect(28, 28, 424, 392);
+    ctx.fillRect(28, 28, 424, 424);
 
     if (img) {
       const targetW = 424;
-      const targetH = 392;
+      const targetH = 424;
       const ratio = Math.max(targetW / img.width, targetH / img.height);
       const drawW = img.width * ratio;
       const drawH = img.height * ratio;
@@ -409,15 +406,6 @@ function createPolaroidTexture(photo) {
       ctx.drawImage(img, offsetX, offsetY, drawW, drawH);
       ctx.restore();
     }
-
-    ctx.fillStyle = "#241f1c";
-    ctx.font = '600 24px Georgia, "Noto Serif SC", serif';
-    ctx.textAlign = "center";
-    ctx.fillText((photo.title || "Memory").slice(0, 26), 240, 474);
-
-    ctx.fillStyle = "#8a7055";
-    ctx.font = "500 18px sans-serif";
-    ctx.fillText(photo.date || "", 240, 512);
   };
 
   drawFrame(null);
@@ -548,18 +536,19 @@ function animate() {
   cubeMesh.instanceMatrix.needsUpdate = true;
   sphereMesh.instanceMatrix.needsUpdate = true;
 
-  // Float Polaroid photo cards
+  // Float Polaroid photo cards (tuck into center & hide when assembled; bloom outward when scattered)
   photoMeshes.forEach((mesh) => {
     const d = mesh.userData;
-    const radius = isAssemble ? d.assembleRadius : d.scatterRadius;
+    const radius = isAssemble ? 0.5 : d.scatterRadius;
     const orbitAngle = d.angle + elapsed * (isAssemble ? 0.08 : 0.14);
     const targetX = Math.cos(orbitAngle) * radius;
     const targetZ = Math.sin(orbitAngle) * radius;
-    const targetY = d.yOffset + Math.sin(elapsed * 1.2 + d.phase) * 0.65;
+    const targetY = isAssemble ? 0 : d.yOffset + Math.sin(elapsed * 1.2 + d.phase) * 0.65;
 
-    mesh.position.lerp(new THREE.Vector3(targetX, targetY, targetZ), 0.06);
-    const targetScale = state.photoScale * (isAssemble ? 0.48 : 1.08);
-    mesh.scale.lerp(new THREE.Vector3(targetScale, targetScale, targetScale), 0.08);
+    mesh.position.lerp(new THREE.Vector3(targetX, targetY, targetZ), isAssemble ? 0.1 : 0.06);
+    const targetScale = isAssemble ? 0.001 : state.photoScale * 1.12;
+    mesh.scale.lerp(new THREE.Vector3(targetScale, targetScale, targetScale), isAssemble ? 0.12 : 0.08);
+    mesh.visible = mesh.scale.x > 0.04;
     mesh.lookAt(camera.position);
   });
 
@@ -713,7 +702,8 @@ function classifyHand(landmarks) {
 
   const thumbTip = landmarks[4];
   const indexTip = landmarks[8];
-  const pinchDist = dist(thumbTip, indexTip);
+  const palmSize = Math.max(0.05, dist(wrist, landmarks[9]));
+  const pinchRatio = dist(thumbTip, indexTip) / palmSize;
 
   const fingerPairs = [
     [8, 6],
@@ -728,9 +718,9 @@ function classifyHand(landmarks) {
     }
   });
 
-  if (pinchDist < 0.055 && extendedCount >= 2) return "pinch";
-  if (extendedCount >= 4) return "open";
   if (extendedCount <= 1) return "fist";
+  if (pinchRatio < 0.28 && extendedCount >= 2) return "pinch";
+  if (extendedCount >= 4) return "open";
   return "neutral";
 }
 
@@ -750,6 +740,8 @@ function drawLandmarks(landmarks) {
   });
 }
 
+let pinchStreak = 0;
+
 function detectGesturesLoop() {
   if (!state.gestureActive) return;
   gestureRafId = requestAnimationFrame(detectGesturesLoop);
@@ -760,6 +752,7 @@ function detectGesturesLoop() {
   drawLandmarks(hand);
 
   if (!hand) {
+    pinchStreak = 0;
     els.gestureStatusBadge.textContent = "等待手势";
     return;
   }
@@ -768,18 +761,23 @@ function detectGesturesLoop() {
   const now = performance.now();
 
   if (gesture === "fist") {
+    pinchStreak = 0;
     els.gestureStatusBadge.textContent = "✊ 握拳 · 聚合";
+    closePhotoFocus();
     setMode("assemble");
   } else if (gesture === "open") {
+    pinchStreak = 0;
     els.gestureStatusBadge.textContent = "✋ 张手 · 散开";
     setMode("scatter");
   } else if (gesture === "pinch") {
+    pinchStreak += 1;
     els.gestureStatusBadge.textContent = "👌 捏合 · 锁定照片";
-    if (now - state.lastGestureActionAt > 1600 && state.photos.length > 0) {
+    if (pinchStreak >= 3 && now - state.lastGestureActionAt > 1600 && state.photos.length > 0) {
       state.lastGestureActionAt = now;
       openPhotoFocus((state.focusIndex + 1) % state.photos.length);
     }
   } else {
+    pinchStreak = 0;
     els.gestureStatusBadge.textContent = "已识别手部";
   }
 }
@@ -791,6 +789,9 @@ function setMode(nextMode) {
   state.mode = nextMode;
   els.assembleModeBtn.classList.toggle("active", nextMode === "assemble");
   els.scatterModeBtn.classList.toggle("active", nextMode === "scatter");
+  if (nextMode === "assemble") {
+    closePhotoFocus();
+  }
 }
 
 function renderGalleryList() {
@@ -828,10 +829,13 @@ function openPhotoFocus(idx) {
   const photo = state.photos[state.focusIndex];
   els.focusPhotoImg.src = photo.src;
   els.focusPhotoImg.alt = photo.title || "Memory photo";
-  els.focusPhotoDate.textContent = photo.date || "";
-  els.focusPhotoTitle.textContent = photo.title || "Our Memory";
-  els.focusPhotoCaption.textContent = photo.caption || "";
   els.photoFocusModal.hidden = false;
+}
+
+function closePhotoFocus() {
+  if (!els.photoFocusModal.hidden) {
+    els.photoFocusModal.hidden = true;
+  }
 }
 
 function syncTextUI() {

@@ -79,7 +79,7 @@
           <span class="g-emoji">✊</span>
           <div>
             <strong>握拳</strong>
-            <small>聚合</small>
+            <small>聚合 / 收起照片</small>
           </div>
         </li>
         <li>
@@ -248,20 +248,15 @@
 
   <!-- Locked Polaroid Photo Modal -->
   <div id="photoFocusModal" class="photo-focus-backdrop" hidden>
-    <div class="polaroid-focus-card">
-      <button type="button" id="closePhotoFocusBtn" class="polaroid-close" aria-label="关闭照片">&times;</button>
-      <div class="polaroid-frame">
-        <img id="focusPhotoImg" src="" alt="" />
+    <div class="polaroid-stage">
+      <button type="button" id="prevFocusPhotoBtn" class="polaroid-arrow prev" aria-label="上一张">&#8249;</button>
+      <div class="polaroid-focus-card">
+        <button type="button" id="closePhotoFocusBtn" class="polaroid-close" aria-label="关闭照片">&times;</button>
+        <div class="polaroid-frame">
+          <img id="focusPhotoImg" src="" alt="Memory photo" />
+        </div>
       </div>
-      <div class="polaroid-meta">
-        <span id="focusPhotoDate" class="polaroid-date"></span>
-        <h3 id="focusPhotoTitle"></h3>
-        <p id="focusPhotoCaption"></p>
-      </div>
-      <div class="polaroid-nav">
-        <button type="button" id="prevFocusPhotoBtn" class="mini-btn">&larr; 上一张</button>
-        <button type="button" id="nextFocusPhotoBtn" class="mini-btn">下一张 &rarr;</button>
-      </div>
+      <button type="button" id="nextFocusPhotoBtn" class="polaroid-arrow next" aria-label="下一张">&#8250;</button>
     </div>
   </div>
 
