@@ -1,48 +1,49 @@
-/**
- * ============================================================================
- * STAR MEMORIES — EASY CONFIG FOR VS CODE & GITHUB PAGES
- * ============================================================================
- * Edit this file to personalize your 3D Memory Universe!
- * Drop your photos into `assets/photos/` and optionally an MP3 into `assets/music/`.
- */
-
 window.STAR_CONFIG = {
-  pageTitle: "2026 Happy New Year — Our Memories",
-  headline: "2026 Happy New Year",
+  pageTitle: "Happy First Anniversary — Our Memories",
+  headline: "Happy First Anniversary",
   subtitle: "送给亲爱的你 · Every moment in our universe",
   defaultShape: "heart", // "heart" | "tree" | "galaxy"
   themeColor: "crimson", // "crimson" | "gold" | "mint" | "lavender"
 
-  // Optional: set to "assets/music/our-song.mp3" or any direct MP3 URL.
-  // Leave empty ("") to use the built-in gentle ambient music-box melody!
-  musicUrl: "",
-  musicLabel: "Built-in Ambient Music Box",
+  // 已自动关联你上传到 assets/photos/ 里的音乐
+  musicUrl: "assets/photos/有些 - Ele Yan.mp3",
+  musicLabel: "有些 - Ele Yan",
 
-  // Add your real photos in `assets/photos/` and list them here:
+  // 已关联你上传的照片（注意 GitHub Pages 区分大小写，.JPG 必须大写）
   photos: [
     {
-      title: "The Three-Hour Coffee",
-      date: "2024-05-18",
-      caption: "Where everything warm and easy started.",
-      src: "assets/photos/sample-coffee.svg"
+      title: "Memory 1",
+      date: "",
+      caption: "",
+      src: "assets/photos/0f8e97d7-5698-43a7-8367-c10d4fec19b7.JPG"
     },
     {
-      title: "Golden Hour Picnic",
-      date: "2024-07-14",
-      caption: "Warm breeze, strawberries, and a peach sunset.",
-      src: "assets/photos/sample-sunset.svg"
+      title: "Memory 2",
+      date: "",
+      caption: "",
+      src: "assets/photos/1c9bbf8a-6fa5-42c9-91c3-2c3ae76f9ddc.JPG"
     },
     {
-      title: "First Weekend Road Trip",
-      date: "2024-10-05",
-      caption: "Windows down and coastal fog along Highway 1.",
-      src: "assets/photos/sample-roadtrip.svg"
+      title: "Memory 3",
+      date: "",
+      caption: "",
+      src: "assets/photos/1ce8eb26-34fa-41ed-8b99-8f5ca01b3923.JPG"
     },
     {
-      title: "Rainy Sunday Morning",
-      date: "2025-01-19",
-      caption: "Blueberry pancakes while it rained outside.",
-      src: "assets/photos/sample-rainy.svg"
+      title: "Memory 4",
+      date: "",
+      caption: "",
+      src: "assets/photos/497efbe3-7a04-493a-a2ab-671c089644bc.JPG"
+    },
+    {
+      title: "Memory 5",
+      date: "",
+      caption: "",
+      src: "assets/photos/a2301333-1035-4896-8d26-6b08ad9db433.JPG"
     }
+    // 以下两张是苹果 .HEIC 格式，Chrome / 安卓浏览器无法直接显示；
+    // 请先在 Mac 上转成 .jpg 上传后再取消下面两行的注释：
+     ,{ title: "Memory 6", date: "", caption: "", src: "assets/photos/IMG_8426.HEIC" }
+     ,{ title: "Memory 7", date: "", caption: "", src: "assets/photos/IMG_8695.HEIC" }
   ]
 };
