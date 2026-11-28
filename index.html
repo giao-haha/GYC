@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2026 Happy New Year — Our Memories</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Noto+Serif+SC:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://unpkg.com/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <!-- Startup Loading Overlay -->
+  <div id="loadingOverlay" class="loading-overlay">
+    <div class="loading-card">
+      <div class="loading-heart" aria-hidden="true">❤</div>
+      <p class="loading-title">正在编织星空记忆...</p>
+      <div class="loading-stages" id="loadingStages">
+        <span class="stage active">加载配置</span>
+        <span class="stage">加载纹理</span>
+        <span class="stage">渲染场景</span>
+        <span class="stage">环境光照</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3D WebGL Canvas Mount -->
+  <div id="canvasHost" class="canvas-host" aria-label="Interactive 3D particle memory scene"></div>
+
+  <!-- HUD Layer (hidden in Zen Mode) -->
+  <div id="hudLayer" class="hud-layer">
+    <!-- Top Left: Music Toggle -->
+    <button
+      type="button"
+      id="musicToggleBtn"
+      class="music-fab"
+      title="播放 / 暂停音乐"
+      aria-label="Toggle background music"
+    >
+      <span class="music-icon" aria-hidden="true">♫</span>
+    </button>
+
+    <!-- Top Right: Zen Mode -->
+    <button
+      type="button"
+      id="zenToggleBtn"
+      class="zen-btn"
+      title="隐藏界面 (禅模式)"
+      aria-label="Hide interface (Zen mode)"
+    >
+      <span aria-hidden="true">⤢</span>
+    </button>
+
+    <!-- Top Center Banner -->
+    <header class="hero-banner">
+      <h1 id="headlineText">2026 Happy New Year</h1>
+      <h2 id="subtitleText">送给亲爱的你 · Every moment in our universe</h2>
+    </header>
+
+    <!-- Bottom Left: Gesture Guide Card -->
+    <aside id="gestureHintCard" class="glass-card gesture-hint">
+      <div class="gesture-hint-header">
+        <span>手势控制</span>
+        <button type="button" id="closeGestureHintBtn" class="icon-close" aria-label="隐藏提示">&times;</button>
+      </div>
+      <ul class="gesture-list">
+        <li>
+          <span class="g-emoji">✊</span>
+          <div>
+            <strong>握拳</strong>
+            <small>聚合</small>
+          </div>
+        </li>
+        <li>
+          <span class="g-emoji">✋</span>
+          <div>
+            <strong>张手</strong>
+            <small>散开</small>
+          </div>
+        </li>
+        <li>
+          <span class="g-emoji">👌</span>
+          <div>
+            <strong>捏合</strong>
+            <small>锁定照片</small>
+          </div>
+        </li>
+      </ul>
+    </aside>
+
+    <!-- Floating Webcam Gesture Card -->
+    <aside id="gestureCamCard" class="glass-card gesture-cam-card" hidden>
+      <div class="cam-header">
+        <span class="cam-title">
+          <span class="live-dot"></span>
+          GESTURE LINK
+        </span>
+        <span id="gestureStatusBadge" class="gesture-badge">等待手势</span>
+        <button type="button" id="closeCamCardBtn" class="icon-close" aria-label="关闭手势摄像头">&times;</button>
+      </div>
+      <div class="cam-video-wrap">
+        <video id="webcamVideo" autoplay playsinline muted></video>
+        <canvas id="handOverlayCanvas"></canvas>
+        <div class="scan-line" aria-hidden="true"></div>
+      </div>
+    </aside>
+
+    <!-- Bottom Control Dock -->
+    <footer class="bottom-dock">
+      <div class="dock-row">
+        <label class="glass-pill slider-pill">
+          <span>距离</span>
+          <input type="range" id="distanceSlider" min="16" max="68" value="34" />
+        </label>
+
+        <button type="button" id="quickAddPhotoBtn" class="glass-pill action-pill">
+          + 照片
+        </button>
+
+        <button type="button" id="gestureToggleBtn" class="glass-pill action-pill">
+          <span class="status-dot" id="gestureDot"></span>
+          手势
+        </button>
+
+        <button type="button" id="settingsToggleBtn" class="glass-pill action-pill">
+          设置
+        </button>
+      </div>
+
+      <div class="mode-switch" role="group" aria-label="切换聚合或散开状态">
+        <button type="button" id="scatterModeBtn" class="mode-btn">散开</button>
+        <button type="button" id="assembleModeBtn" class="mode-btn active">聚合</button>
+      </div>
+
+      <p class="dock-caption">张开手掌：散开 | 握拳：聚合 · 拖动旋转视角 / 点击悬浮照片放大</p>
+    </footer>
+
+    <!-- Right-Side Settings Drawer -->
+    <aside id="settingsDrawer" class="glass-card settings-drawer" hidden>
+      <div class="drawer-header">
+        <h3>配置面板</h3>
+        <div class="drawer-header-actions">
+          <button type="button" id="shareLinkBtn" class="mini-btn accent" title="生成可分享的网页链接">分享链接</button>
+          <button type="button" id="exportConfigBtn" class="mini-btn" title="导出 config.js 配置">导出配置</button>
+          <button type="button" id="resetSettingsBtn" class="mini-btn">重置</button>
+          <button type="button" id="closeSettingsBtn" class="icon-close" aria-label="关闭设置">&times;</button>
+        </div>
+      </div>
+
+      <div class="drawer-scroll">
+        <section class="drawer-section">
+          <h4>标题文字</h4>
+          <label class="field">
+            <span>主标题</span>
+            <input type="text" id="inputHeadline" />
+          </label>
+          <label class="field">
+            <span>副标题</span>
+            <input type="text" id="inputSubtitle" />
+          </label>
+        </section>
+
+        <section class="drawer-section">
+          <h4>3D 形态切换</h4>
+          <div class="segmented-3" id="shapeSelector">
+            <button type="button" data-shape="heart" class="seg-btn active">爱心</button>
+            <button type="button" data-shape="tree" class="seg-btn">圣诞树</button>
+            <button type="button" data-shape="galaxy" class="seg-btn">星河</button>
+          </div>
+        </section>
+
+        <section class="drawer-section">
+          <h4>主题配色</h4>
+          <div class="swatch-row" id="themeSwatches">
+            <button type="button" class="swatch active" data-theme="crimson" title="炽热红金" style="--sw: #e14b64"></button>
+            <button type="button" class="swatch" data-theme="gold" title="香槟鎏金" style="--sw: #f5c542"></button>
+            <button type="button" class="swatch" data-theme="mint" title="极光翡翠" style="--sw: #3dd9a4"></button>
+            <button type="button" class="swatch" data-theme="lavender" title="星云紫罗兰" style="--sw: #b77dff"></button>
+          </div>
+        </section>
+
+        <section class="drawer-section">
+          <div class="section-head-row">
+            <h4>照片库 (<span id="photoCountLabel">0</span>)</h4>
+            <div class="inline-btns">
+              <button type="button" id="addPhotoUrlBtn" class="mini-btn">URL</button>
+              <button type="button" id="drawerAddPhotoBtn" class="mini-btn accent">+ 添加</button>
+            </div>
+          </div>
+          <div id="photoGalleryList" class="photo-gallery-list"></div>
+        </section>
+
+        <section class="drawer-section">
+          <h4>背景音乐</h4>
+          <p id="musicNameLabel" class="muted-note">Built-in Ambient Music Box</p>
+          <div class="inline-btns wrap">
+            <button type="button" id="drawerMusicBtn" class="mini-btn accent">播放 / 暂停</button>
+            <button type="button" id="uploadMusicBtn" class="mini-btn">本地 MP3</button>
+            <button type="button" id="setMusicUrlBtn" class="mini-btn">音乐 URL</button>
+          </div>
+          <label class="field range-field">
+            <span>音量 (<span id="volumeValue">50</span>%)</span>
+            <input type="range" id="volumeSlider" min="0" max="100" value="50" />
+          </label>
+        </section>
+
+        <section class="drawer-section">
+          <h4>场景光效与尺寸</h4>
+          <label class="field range-field">
+            <span>辉光亮度 (<span id="bloomValue">0.85</span>)</span>
+            <input type="range" id="bloomSlider" min="0.2" max="2.2" step="0.05" value="0.85" />
+          </label>
+          <label class="field range-field">
+            <span>照片大小 (<span id="photoScaleValue">1.0</span>x)</span>
+            <input type="range" id="photoScaleSlider" min="0.6" max="1.8" step="0.1" value="1.0" />
+          </label>
+          <label class="field range-field">
+            <span>自动旋转速度 (<span id="spinValue">0.4</span>)</span>
+            <input type="range" id="spinSlider" min="0" max="1.5" step="0.1" value="0.4" />
+          </label>
+        </section>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Floating Zen Restore Button -->
+  <button
+    type="button"
+    id="exitZenBtn"
+    class="zen-btn exit-zen"
+    hidden
+    title="显示界面"
+    aria-label="Show interface"
+  >
+    ⤡
+  </button>
+
+  <!-- Locked Polaroid Photo Modal -->
+  <div id="photoFocusModal" class="photo-focus-backdrop" hidden>
+    <div class="polaroid-focus-card">
+      <button type="button" id="closePhotoFocusBtn" class="polaroid-close" aria-label="关闭照片">&times;</button>
+      <div class="polaroid-frame">
+        <img id="focusPhotoImg" src="" alt="" />
+      </div>
+      <div class="polaroid-meta">
+        <span id="focusPhotoDate" class="polaroid-date"></span>
+        <h3 id="focusPhotoTitle"></h3>
+        <p id="focusPhotoCaption"></p>
+      </div>
+      <div class="polaroid-nav">
+        <button type="button" id="prevFocusPhotoBtn" class="mini-btn">&larr; 上一张</button>
+        <button type="button" id="nextFocusPhotoBtn" class="mini-btn">下一张 &rarr;</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Share Link Modal -->
+  <div id="shareModal" class="photo-focus-backdrop" hidden>
+    <div class="glass-card share-modal-card" role="dialog" aria-modal="true" aria-labelledby="shareModalTitle">
+      <button type="button" id="closeShareModalBtn" class="icon-close share-close" aria-label="关闭分享窗口">&times;</button>
+      <h3 id="shareModalTitle">生成分享链接</h3>
+      <p class="share-desc">
+        所有文字、形态、配色与网络/仓库照片都会编码进网址中，上传到 <strong>GitHub Pages</strong> 后无需任何服务器即可直接打开查看。
+      </p>
+
+      <label class="field">
+        <span>GitHub Pages 网址前缀（本地预览时可填你的 GitHub Pages 地址，已部署会自动识别）</span>
+        <input
+          type="text"
+          id="shareBaseUrlInput"
+          placeholder="https://你的用户名.github.io/star-memories/"
+        />
+      </label>
+
+      <label class="share-check">
+        <input type="checkbox" id="shareCleanModeCheck" checked />
+        <span>礼盒纯净模式（对方打开时隐藏「+ 照片」与「设置」按钮）</span>
+      </label>
+
+      <div id="shareLocalPhotoWarn" class="share-warn" hidden>
+        检测到你添加了本地临时上传的照片（仅当前浏览器可见，无法写入网址）。如需让对方通过分享链接看到这些照片，请把照片放进 <code>assets/photos/</code> 并写入 <code>config.js</code> 后推送到 GitHub，或使用图片 URL。
+      </div>
+
+      <div class="share-output-box">
+        <input type="text" id="shareUrlOutput" readonly aria-label="Generated share URL" />
+        <button type="button" id="copyShareUrlBtn" class="mini-btn accent">复制链接</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hidden File Inputs -->
+  <input type="file" id="hiddenPhotoInput" accept="image/*" multiple hidden />
+  <input type="file" id="hiddenMusicInput" accept="audio/*" hidden />
+
+  <script src="config.js"></script>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
