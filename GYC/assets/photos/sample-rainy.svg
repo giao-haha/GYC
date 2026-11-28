@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="Illustrated rainy Sunday memory">
+  <defs>
+    <linearGradient id="bg-rain" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#3E4C59"/>
+      <stop offset="100%" stop-color="#617382"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="600" fill="#EAE2D6"/>
+  <rect x="130" y="65" width="540" height="350" rx="12" fill="url(#bg-rain)" stroke="#9A836E" stroke-width="10"/>
+  <line x1="400" y1="65" x2="400" y2="415" stroke="#9A836E" stroke-width="8"/>
+  <line x1="130" y1="240" x2="670" y2="240" stroke="#9A836E" stroke-width="8"/>
+  <rect x="90" y="415" width="620" height="28" rx="6" fill="#B59B82"/>
+  <ellipse cx="400" cy="408" rx="110" ry="20" fill="#FBF8F3" stroke="#D1C7BA" stroke-width="2"/>
+  <ellipse cx="400" cy="392" rx="76" ry="15" fill="#D59A5A"/>
+  <ellipse cx="400" cy="378" rx="72" ry="14" fill="#DFA76A"/>
+  <ellipse cx="400" cy="364" rx="68" ry="13" fill="#E6B47B"/>
+  <rect x="386" y="346" width="28" height="14" rx="4" fill="#F8DF83"/>
+  <text x="400" y="532" text-anchor="middle" font-family="Georgia, serif" font-style="italic" font-size="22" fill="#5D5148">Cozy rainy Sunday mornings</text>
+</svg>

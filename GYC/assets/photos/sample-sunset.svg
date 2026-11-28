@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="Illustrated golden hour sunset memory">
+  <defs>
+    <linearGradient id="sky-sunset" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#D7A7B1"/>
+      <stop offset="52%" stop-color="#F2B88D"/>
+      <stop offset="100%" stop-color="#FCE0AF"/>
+    </linearGradient>
+    <linearGradient id="sea-sunset" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#C98A8B"/>
+      <stop offset="100%" stop-color="#766D7C"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="390" fill="url(#sky-sunset)"/>
+  <circle cx="400" cy="315" r="88" fill="#FFF3CF" opacity="0.9"/>
+  <rect y="365" width="800" height="235" fill="url(#sea-sunset)"/>
+  <ellipse cx="400" cy="395" rx="120" ry="7" fill="#FFE6B3" opacity="0.7"/>
+  <path d="M0 475 Q260 445 540 480 T800 470 L800 600 L0 600 Z" fill="#5A534E"/>
+  <polygon points="180,535 520,505 615,575 235,595" fill="#E7D8C9"/>
+  <polygon points="215,532 490,508 575,570 260,588" fill="#C9735B" opacity="0.65"/>
+  <text x="400" y="562" text-anchor="middle" font-family="Georgia, serif" font-style="italic" font-size="22" fill="#FFF7EE">Golden hour by the water</text>
+</svg>
